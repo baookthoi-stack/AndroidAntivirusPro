@@ -4,80 +4,54 @@ name: Build Android Antivirus APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      
-name: Build Android Antivirus APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      
-      - name: Setup Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract source
-        run: unzip -q AndroidAntivirusPro-source.zip -d source
+      - name: Check source archive
+        run: |
+          test -f AndroidAntivirusPro-source.zip
 
-      - name: Build APK
+      - name: Extract Android source
+        run: |
+          mkdir -p source
+          unzip -q AndroidAntivirusPro-source.zip -d source
+
+      - name: Build debug APK
         working-directory: source/AndroidAntivirusPro/android
-        run: gradle --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AndroidAntivirusPro-debug
-          path: source/AndroidAntivirusPro/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Extract source
-        run: unzip -q AndroidAntivirusPro-source.zip -d source
-
-      - name: Build APK
-        working-directory: source/AndroidAntivirusPro/android
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
