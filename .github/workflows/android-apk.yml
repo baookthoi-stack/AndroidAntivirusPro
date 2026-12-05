@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-            - name: Set up Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -32,7 +32,6 @@ jobs:
       - name: Install Android SDK packages
         run: |
           sdkmanager --install \
-            "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
@@ -42,8 +41,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Check source archive
-        run: |
-          test -f AndroidAntivirusPro-source.zip
+        run: test -f AndroidAntivirusPro-source.zip
 
       - name: Extract Android source
         run: |
@@ -52,8 +50,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: source/AndroidAntivirusPro/android
-        run: |
-          gradle --no-daemon --stacktrace assembleDebug
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
